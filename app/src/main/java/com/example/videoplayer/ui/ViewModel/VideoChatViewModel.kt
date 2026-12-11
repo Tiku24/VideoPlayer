@@ -1,9 +1,11 @@
 package com.example.videoplayer.ui.ViewModel
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.videoplayer.data.audio.AudioExtractor
+import com.example.videoplayer.domain.AudioUploadRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class VideoChatViewModel @Inject constructor(
-    private val audioExtractor: AudioExtractor
+    private val audioExtractor: AudioExtractor,
+    private val audioUploadRepo: AudioUploadRepo
 ) : ViewModel() {
 
     private val _isExtracting = MutableStateFlow(false)
@@ -32,8 +35,10 @@ class VideoChatViewModel @Inject constructor(
             _error.value = null
 
             try {
-                val file = audioExtractor.extractToWav(videoUri)
+                val file = audioExtractor.extractToM4a(videoUri)
                 _audioFile.value = file
+                val response = audioUploadRepo.uploadAudio(file)
+                Log.e("Response", "Upload response: $response")
             } catch (e: Exception) {
                 _error.value = e.message ?: "Audio extraction failed"
             } finally {
