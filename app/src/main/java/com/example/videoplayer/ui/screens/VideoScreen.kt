@@ -36,7 +36,7 @@ fun VideoScreen(vm: VideoViewModel = hiltViewModel(),navController: NavControlle
                 navController.navigate(ExoPlayer(videoUri.toString()))
             }) {
                 Text(it.title!!)
-                Text(it.duration!!)
+//                Text(it.duration!!)
                 Text(it.size!!)
                 Text(it.dateAdded!!)
                 Text(it.path!!)

@@ -39,10 +39,24 @@ class VideoChatViewModel @Inject constructor(
                 _audioFile.value = file
                 val response = audioUploadRepo.uploadAudio(file)
                 Log.e("Response", "Upload response: $response")
+                transcribeAudio(response.filename)
             } catch (e: Exception) {
                 _error.value = e.message ?: "Audio extraction failed"
             } finally {
                 _isExtracting.value = false
+            }
+        }
+    }
+
+    fun transcribeAudio(filename: String) {
+        viewModelScope.launch {
+            _error.value = null
+            try {
+                val response = audioUploadRepo.transcribeAudio(filename)
+                Log.d("VideoChatViewModel", "Transcription response: $response")
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Audio transcription failed"
+                Log.d("VideoChatViewModel", "Transcription response: ${e.message}")
             }
         }
     }

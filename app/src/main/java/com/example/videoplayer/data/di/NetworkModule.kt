@@ -18,7 +18,7 @@ object NetworkModule {
     @Provides
     fun provideRetrofit(): Retrofit{
         return Retrofit.Builder()
-            .baseUrl("http://192.168.0.128:8000/")
+            .baseUrl("http://10.15.48.167:8000/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }

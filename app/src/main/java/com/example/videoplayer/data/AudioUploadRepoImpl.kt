@@ -2,6 +2,7 @@ package com.example.videoplayer.data
 
 import com.example.videoplayer.data.remote.AudioUploadResponse
 import com.example.videoplayer.data.remote.VideoChatApi
+import com.example.videoplayer.data.remote.model.TranscriptionResponse
 import com.example.videoplayer.domain.AudioUploadRepo
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -29,5 +30,16 @@ class AudioUploadRepoImpl @Inject constructor(private val videoChatApi: VideoCha
 
         return response.body()
             ?: throw Exception("Empty server response")
+    }
+
+    override suspend fun transcribeAudio(filename: String): TranscriptionResponse {
+        val response = videoChatApi.transcribeAudio(filename)
+
+        if (!response.isSuccessful) {
+            throw Exception("Transcription failed: ${response.code()}")
+        }
+
+        return response.body()
+            ?: throw Exception("Empty transcription response")
     }
 }
