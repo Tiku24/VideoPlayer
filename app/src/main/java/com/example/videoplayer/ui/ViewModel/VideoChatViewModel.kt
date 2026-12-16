@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.videoplayer.data.audio.AudioExtractor
 import com.example.videoplayer.domain.AudioUploadRepo
+import com.example.videoplayer.domain.TranscriptRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class VideoChatViewModel @Inject constructor(
     private val audioExtractor: AudioExtractor,
-    private val audioUploadRepo: AudioUploadRepo
+    private val audioUploadRepo: AudioUploadRepo,
+    private val transcriptRepo: TranscriptRepo
 ) : ViewModel() {
 
     private val _isExtracting = MutableStateFlow(false)
@@ -39,7 +41,7 @@ class VideoChatViewModel @Inject constructor(
                 _audioFile.value = file
                 val response = audioUploadRepo.uploadAudio(file)
                 Log.e("Response", "Upload response: $response")
-                transcribeAudio(response.filename)
+                transcribeAudio(filename = response.filename, videoUri = videoUri.toString())
             } catch (e: Exception) {
                 _error.value = e.message ?: "Audio extraction failed"
             } finally {
@@ -48,12 +50,35 @@ class VideoChatViewModel @Inject constructor(
         }
     }
 
-    fun transcribeAudio(filename: String) {
+    fun transcribeAudio(filename: String,videoUri: String) {
         viewModelScope.launch {
             _error.value = null
             try {
                 val response = audioUploadRepo.transcribeAudio(filename)
                 Log.d("VideoChatViewModel", "Transcription response: $response")
+                transcriptRepo.saveTranscript(
+                    videoUri = videoUri,
+                    response = response
+                )
+                Log.d("VideoChatViewModel", "Transcript saved successfully")
+                val savedTranscript = transcriptRepo.getTranscript(
+                    videoUri
+                )
+
+                val savedSegments = transcriptRepo.getSegments(
+                    videoUri
+                )
+
+                Log.d("ROOM_TEST", "Transcript: ${savedTranscript?.transcript}")
+                Log.d("ROOM_TEST", "Language: ${savedTranscript?.language}")
+                Log.d("ROOM_TEST", "Total segments: ${savedSegments.size}")
+
+                savedSegments.forEach { segment ->
+                    Log.d(
+                        "ROOM_TEST",
+                        "${segment.start} - ${segment.end}: ${segment.text}"
+                    )
+                }
             } catch (e: Exception) {
                 _error.value = e.message ?: "Audio transcription failed"
                 Log.d("VideoChatViewModel", "Transcription response: ${e.message}")
